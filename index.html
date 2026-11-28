@@ -319,26 +319,26 @@
   function faixa() {
     var a = new Date(), html = '';
     if (D && D.daily) {
-      html += '<div class="chip"><span class="ic">' + icNascer() + '</span><b>' + hm(D.daily.sunrise[0]) + '</b></div>';
-      html += '<div class="chip"><span class="ic">' + icPor() + '</span><b>' + hm(D.daily.sunset[0]) + '</b></div>';
+      html += '<div class="chip"><span class="ic">' + icNascer() + '</span><span><b>' + hm(D.daily.sunrise[0]) + '</b></span></div>';
+      html += '<div class="chip"><span class="ic">' + icPor() + '</span><span><b>' + hm(D.daily.sunset[0]) + '</b></span></div>';
       var u = D.daily.uv_index_max[0];
       if (u !== null && u !== undefined) {
         var ui = uvInfo(u);
-        html += '<div class="chip"><span class="uv" style="background:' + ui[0] + '">UV ' + Math.round(u) + '</span>' + ui[1] + '</div>';
+        html += '<div class="chip"><span class="uv" style="background:' + ui[0] + '">UV ' + Math.round(u) + '</span><span>' + ui[1] + '</span></div>';
       }
     }
     if (MAR && MAR.current) {
       var c = MAR.current, txt = '';
       if (c.wave_height !== null && c.wave_height !== undefined) txt += 'Ondas <b>' + c.wave_height.toFixed(1).replace('.', ',') + ' m</b>';
       if (c.wave_period) txt += ' · ' + Math.round(c.wave_period) + ' s';
-      if (txt) html += '<div class="chip"><span class="ic">' + icOnda() + '</span>' + txt + '</div>';
+      if (txt) html += '<div class="chip"><span class="ic">' + icOnda() + '</span><span>' + txt + '</span></div>';
       if (c.sea_surface_temperature !== null && c.sea_surface_temperature !== undefined)
-        html += '<div class="chip"><span class="ic">' + icTermo() + '</span>Água <b>' + Math.round(c.sea_surface_temperature) + '°</b></div>';
+        html += '<div class="chip"><span class="ic">' + icTermo() + '</span><span>Água <b>' + Math.round(c.sea_surface_temperature) + '°</b></span></div>';
     }
     var l = faseLua(a);
-    html += '<div class="chip"><span class="ic">' + icLua(l.f) + '</span>' + l.nome + '</div>';
+    html += '<div class="chip"><span class="ic">' + icLua(l.f) + '</span><span>' + l.nome + '</span></div>';
     var ct = contagem(a);
-    if (ct) html += '<div class="chip"><span class="ic">' + icCalendario() + '</span>' + ct + '</div>';
+    if (ct) html += '<div class="chip"><span class="ic">' + icCalendario() + '</span><span>' + ct + '</span></div>';
     $('faixa').innerHTML = html;
   }
 
