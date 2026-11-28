@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Relógio">
+<title>Relógio e tempo</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #04121c; color: #dff6ff;
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; overflow: hidden;
+    -webkit-user-select: none; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+  body { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  .topo { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    -webkit-justify-content: center; justify-content: center; -webkit-align-items: center; align-items: center; }
+  #hora { font-size: 23vw; font-weight: 200; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+    -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; color: #eafcff; text-shadow: 0 0 30px rgba(40,200,255,0.25); }
+  #seg { font-size: 6vw; color: #4fb8d8; margin-left: 1vw; font-weight: 300; }
+  #data { font-size: 3.6vw; color: #8fc9dc; margin-top: 1vh; text-transform: capitalize; }
+  .tempo { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+    padding: 2vh 3vw; border-top: 1px solid rgba(79,184,216,0.25); background: rgba(10,40,60,0.35); }
+  .agora { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-right: 5vw; }
+  #icone { font-size: 9vw; margin-right: 2vw; }
+  #temp { font-size: 9vw; font-weight: 300; }
+  .det { margin-left: 2vw; font-size: 2.2vw; color: #8fc9dc; line-height: 1.5; }
+  #desc { color: #dff6ff; font-size: 2.6vw; }
+  .dias { display: -webkit-flex; display: flex; }
+  .dia { text-align: center; margin: 0 1.6vw; font-size: 2.1vw; color: #8fc9dc; }
+  .dia .i { font-size: 4.2vw; display: block; margin: 0.4vh 0; }
+  .dia b { color: #eafcff; font-weight: 500; }
+  .dia .chuva { color: #5ab4ff; font-size: 1.8vw; }
+  #estado { position: absolute; right: 1.5vw; bottom: 0.8vh; font-size: 1.4vw; color: #3a6a7c; }
+  #noite { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #000; opacity: 0; pointer-events: none;
+    -webkit-transition: opacity 3s; transition: opacity 3s; }
+  /* iPad ao alto */
+  @media (orientation: portrait) {
+    #hora { font-size: 30vw; } #seg { font-size: 8vw; } #data { font-size: 5vw; }
+    .tempo { -webkit-flex-direction: column; flex-direction: column; padding: 3vh 3vw; }
+    .agora { margin: 0 0 3vh 0; } #icone, #temp { font-size: 13vw; } .det { font-size: 3.2vw; } #desc { font-size: 3.8vw; }
+    .dia { font-size: 3.2vw; margin: 0 2.5vw; } .dia .i { font-size: 6vw; } .dia .chuva { font-size: 2.7vw; }
+    #estado { font-size: 2.2vw; }
+  }
+</style>
+</head>
+<body>
+  <div class="topo">
+    <div><span id="hora">--:--</span><span id="seg">--</span></div>
+    <div id="data">&nbsp;</div>
+  </div>
+  <div class="tempo">
+    <div class="agora">
+      <span id="icone">·</span><span id="temp">--°</span>
+      <div class="det"><div id="desc">A carregar o tempo…</div><div id="extra">Lagoa, Algarve</div></div>
+    </div>
+    <div class="dias" id="dias"></div>
+  </div>
+  <div id="estado"></div>
+  <div id="noite"></div>
+<script>
+  // Lagoa, Algarve
+  var LAT = 37.1355, LON = -8.4529;
+  var DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  var DIAS_C = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+
+  function relogio() {
+    var a = new Date();
+    document.getElementById('hora').textContent = dois(a.getHours()) + ':' + dois(a.getMinutes());
+    document.getElementById('seg').textContent = dois(a.getSeconds());
+    document.getElementById('data').textContent = DIAS[a.getDay()] + ', ' + a.getDate() + ' de ' + MESES[a.getMonth()];
+    // escurece de noite (23h às 7h)
+    var h = a.getHours();
+    document.getElementById('noite').style.opacity = (h >= 23 || h < 7) ? '0.55' : '0';
+  }
+
+  function tipo(codigo, dia) {
+    var c = codigo;
+    if (c === 0) return [dia ? '☀️' : '🌙', 'Céu limpo'];
+    if (c === 1) return [dia ? '🌤️' : '🌙', 'Pouco nublado'];
+    if (c === 2) return ['⛅', 'Parcialmente nublado'];
+    if (c === 3) return ['☁️', 'Nublado'];
+    if (c === 45 || c === 48) return ['🌫️', 'Nevoeiro'];
+    if (c >= 51 && c <= 57) return ['🌦️', 'Chuvisco'];
+    if (c >= 61 && c <= 67) return ['🌧️', c >= 65 ? 'Chuva forte' : 'Chuva'];
+    if (c >= 71 && c <= 77) return ['🌨️', 'Neve'];
+    if (c >= 80 && c <= 82) return ['🌦️', 'Aguaceiros'];
+    if (c >= 85 && c <= 86) return ['🌨️', 'Aguaceiros de neve'];
+    if (c >= 95) return ['⛈️', 'Trovoada'];
+    return ['🌡️', '—'];
+  }
+
+  function tempo() {
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=Europe%2FLisbon&forecast_days=5';
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true);
+    x.timeout = 20000;
+    x.onload = function () {
+      try {
+        var d = JSON.parse(x.responseText);
+        var c = d.current;
+        var t = tipo(c.weather_code, c.is_day === 1);
+        document.getElementById('icone').textContent = t[0];
+        document.getElementById('temp').textContent = Math.round(c.temperature_2m) + '°';
+        document.getElementById('desc').textContent = t[1];
+        document.getElementById('extra').textContent = 'Humidade ' + Math.round(c.relative_humidity_2m) +
+          '% · Vento ' + Math.round(c.wind_speed_10m) + ' km/h';
+        var html = '';
+        for (var i = 1; i < d.daily.time.length; i++) {
+          var p = d.daily.time[i].split('-');
+          var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+          var ti = tipo(d.daily.weather_code[i], true);
+          var ch = d.daily.precipitation_probability_max[i];
+          html += '<div class="dia">' + (i === 1 ? 'Amanhã' : DIAS_C[dt.getDay()]) +
+            '<span class="i">' + ti[0] + '</span><b>' + Math.round(d.daily.temperature_2m_max[i]) + '°</b> ' +
+            Math.round(d.daily.temperature_2m_min[i]) + '°' +
+            (ch !== null && ch !== undefined ? '<div class="chuva">💧 ' + ch + '%</div>' : '') + '</div>';
+        }
+        document.getElementById('dias').innerHTML = html;
+        var a = new Date();
+        document.getElementById('estado').textContent = 'Atualizado às ' + dois(a.getHours()) + ':' + dois(a.getMinutes());
+      } catch (e) { erro(); }
+    };
+    x.onerror = x.ontimeout = erro;
+    x.send();
+  }
+  function erro() { document.getElementById('estado').textContent = 'Sem ligação ao serviço do tempo — nova tentativa em breve'; }
+
+  relogio(); setInterval(relogio, 1000);
+  tempo(); setInterval(tempo, 15 * 60 * 1000);
+  // Uma vez por dia (às 4h) tenta recarregar a página, mas SÓ se o PC estiver ligado.
+  // Com o PC desligado, a página continua a funcionar sozinha no iPad.
+  setInterval(function () {
+    var a = new Date();
+    if (a.getHours() !== 4 || a.getMinutes() !== 0 || a.getSeconds() > 1) return;
+    var t = new XMLHttpRequest();
+    t.open('GET', location.href.split('#')[0].split('?')[0] + '?v=' + a.getTime(), true);
+    t.timeout = 8000;
+    t.onload = function () { if (t.status === 200) location.reload(); };
+    t.send();
+  }, 1000);
+</script>
+</body>
+</html>
