@@ -52,6 +52,8 @@
   .dia b { color: #fff; font-weight: 500; }
   .dia .chuva { color: #8cc8ff; font-size: 1.6vw; }
   #estado { position: absolute; right: 1.5vw; bottom: 0.6vh; font-size: 1.3vw; color: rgba(180,220,235,0.45); }
+  #botaoPC { position: absolute; left: 1.5vw; bottom: 0.6vh; font-size: 1.6vw; color: rgba(205,239,255,0.8); text-decoration: none;
+    padding: 0.6vh 1.2vw; border-radius: 1.2vw; border: 1px solid rgba(160,220,255,0.25); background: rgba(0,20,35,0.45); z-index: 5; }
   #noite { position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: #000; opacity: 0; pointer-events: none;
     -webkit-transition: opacity 3s; transition: opacity 3s; }
 
@@ -63,7 +65,7 @@
     .agora { margin: 0 0 2vh 0; } #icone { width: 15vw; height: 15vw; } #temp { font-size: 12vw; }
     .det { font-size: 3vw; } #desc { font-size: 3.6vw; }
     .dia { font-size: 3vw; margin: 0 2.4vw; } .dia .i { width: 8.5vw; height: 8.5vw; } .dia .chuva { font-size: 2.5vw; }
-    #estado { font-size: 2vw; }
+    #estado { font-size: 2vw; } #botaoPC { font-size: 2.6vw; }
   }
 </style>
 </head>
@@ -87,6 +89,7 @@
     </div>
   </div>
   <div id="estado"></div>
+  <a id="botaoPC" href="#">🖥 PC</a>
   <div id="noite"></div>
 <script>
   // ================== PERSONALIZAR ==================
@@ -95,6 +98,9 @@
   var CONTAGEM = { nome: 'o Natal', data: '12-25' };  // ex.: 'as férias'. Data 'MM-DD' repete todos os anos; 'AAAA-MM-DD' é uma data única
   var LAT = 37.1355, LON = -8.4529;                   // Lagoa
   var MAR_LAT = 37.07, MAR_LON = -8.46;               // ponto no mar em frente a Lagoa
+  var ANIMACOES = 'principal';   // 'todas', 'principal' (só o ícone grande) ou 'nenhuma' — menos animações = menos bateria
+  var MONITOR_PC = 'http://192.168.1.161:8091';   // monitor do PC (só funciona em casa, com o PC ligado)
+  var SEGUNDOS = true;           // false = esconde os segundos (o ecrã atualiza menos)
   // ==================================================
   // ---------- Ícones desenhados (SVG animado, funciona no Safari antigo) ----------
   var GRAD = '<defs>' +
@@ -196,6 +202,11 @@
   var D = null, MAR = null;   // últimos dados recebidos
 
   function $(id) { return document.getElementById(id); }
+  function semAnim(svgTxt) { return svgTxt.replace(/<animate[^>]*\/>/g, ''); }
+  function anim(svgTxt, principal) {
+    if (ANIMACOES === 'todas' || (ANIMACOES === 'principal' && principal)) return svgTxt;
+    return semAnim(svgTxt);
+  }
   function dois(n) { return (n < 10 ? '0' : '') + n; }
   function hm(iso) { return iso ? iso.substr(11, 5) : '--:--'; }
   function dataLocal(iso) { // 'AAAA-MM-DDTHH:MM' -> Date local
@@ -307,7 +318,7 @@
   function relogio() {
     var a = new Date(), h = a.getHours();
     $('hora').textContent = dois(h) + ':' + dois(a.getMinutes());
-    $('seg').textContent = dois(a.getSeconds());
+    if (SEGUNDOS) $('seg').textContent = dois(a.getSeconds());
     var dn = DIAS[a.getDay()];
     $('data').textContent = dn.charAt(0).toUpperCase() + dn.slice(1) + ', ' + a.getDate() + ' de ' + MESES[a.getMonth()];
     $('saudacao').textContent = (h >= 6 && h < 13 ? 'Bom dia' : (h >= 13 && h < 20 ? 'Boa tarde' : 'Boa noite')) + ', ' + NOME;
@@ -331,7 +342,7 @@
       var c = MAR.current, txt = '';
       if (c.wave_height !== null && c.wave_height !== undefined) txt += 'Ondas <b>' + c.wave_height.toFixed(1).replace('.', ',') + ' m</b>';
       if (c.wave_period) txt += ' · ' + Math.round(c.wave_period) + ' s';
-      if (txt) html += '<div class="chip"><span class="ic">' + icOnda() + '</span><span>' + txt + '</span></div>';
+      if (txt) html += '<div class="chip"><span class="ic">' + anim(icOnda(), false) + '</span><span>' + txt + '</span></div>';
       if (c.sea_surface_temperature !== null && c.sea_surface_temperature !== undefined)
         html += '<div class="chip"><span class="ic">' + icTermo() + '</span><span>Água <b>' + Math.round(c.sea_surface_temperature) + '°</b></span></div>';
     }
@@ -355,7 +366,7 @@
   function mostraTempo(d) {
     D = d;
     var c = d.current;
-    $('icone').innerHTML = iconeSVG(c.weather_code, c.is_day === 1);
+    $('icone').innerHTML = anim(iconeSVG(c.weather_code, c.is_day === 1), true);
     $('temp').textContent = Math.round(c.temperature_2m) + '°';
     $('desc').textContent = tipo(c.weather_code, c.is_day === 1)[1];
     $('extra').textContent = 'Humidade ' + Math.round(c.relative_humidity_2m) + '% · Vento ' + Math.round(c.wind_speed_10m) + ' km/h';
@@ -365,7 +376,7 @@
       var t = dataLocal(d.hourly.time[i]);
       if (t.getTime() <= agora.getTime() - 30 * 60000) continue;
       if (n === 0 && t.getTime() < agora.getTime() + 20 * 60000) continue;   // salta a hora atual
-      html += '<div class="h">' + dois(t.getHours()) + 'h<span class="i">' + iconeSVG(d.hourly.weather_code[i], d.hourly.is_day[i] === 1) +
+      html += '<div class="h">' + dois(t.getHours()) + 'h<span class="i">' + anim(iconeSVG(d.hourly.weather_code[i], d.hourly.is_day[i] === 1), false) +
         '</span><b>' + Math.round(d.hourly.temperature_2m[i]) + '°</b></div>';
       n++;
     }
@@ -377,7 +388,7 @@
       var dt = new Date(+p[0], +p[1] - 1, +p[2]);
       var ch = d.daily.precipitation_probability_max[j];
       html += '<div class="dia">' + (j === 1 ? 'Amanhã' : DIAS_C[dt.getDay()]) +
-        '<span class="i">' + iconeSVG(d.daily.weather_code[j], true) + '</span><b>' + Math.round(d.daily.temperature_2m_max[j]) + '°</b> ' +
+        '<span class="i">' + anim(iconeSVG(d.daily.weather_code[j], true), false) + '</span><b>' + Math.round(d.daily.temperature_2m_max[j]) + '°</b> ' +
         Math.round(d.daily.temperature_2m_min[j]) + '°' +
         (ch !== null && ch !== undefined ? '<div class="chuva">' + ch + '% chuva</div>' : '') + '</div>';
     }
@@ -397,6 +408,8 @@
   }
 
   if (FRASE) $('frase').textContent = FRASE;
+  if (MONITOR_PC) $('botaoPC').href = MONITOR_PC; else $('botaoPC').style.display = 'none';
+  if (!SEGUNDOS) $('seg').style.display = 'none';
   relogio(); setInterval(relogio, 1000);
   faixa(); atualizaFundo(new Date());
   tempo(); setInterval(tempo, 15 * 60 * 1000);
