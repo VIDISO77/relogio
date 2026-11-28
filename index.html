@@ -21,13 +21,13 @@
   .tempo { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
     padding: 2vh 3vw; border-top: 1px solid rgba(79,184,216,0.25); background: rgba(10,40,60,0.35); }
   .agora { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-right: 5vw; }
-  #icone { font-size: 9vw; margin-right: 2vw; }
+  #icone { width: 11vw; height: 11vw; margin-right: 2vw; display: inline-block; }
   #temp { font-size: 9vw; font-weight: 300; }
   .det { margin-left: 2vw; font-size: 2.2vw; color: #8fc9dc; line-height: 1.5; }
   #desc { color: #dff6ff; font-size: 2.6vw; }
   .dias { display: -webkit-flex; display: flex; }
   .dia { text-align: center; margin: 0 1.6vw; font-size: 2.1vw; color: #8fc9dc; }
-  .dia .i { font-size: 4.2vw; display: block; margin: 0.4vh 0; }
+  .dia .i { width: 6vw; height: 6vw; display: block; margin: 0.4vh auto; }
   .dia b { color: #eafcff; font-weight: 500; }
   .dia .chuva { color: #5ab4ff; font-size: 1.8vw; }
   #estado { position: absolute; right: 1.5vw; bottom: 0.8vh; font-size: 1.4vw; color: #3a6a7c; }
@@ -37,8 +37,8 @@
   @media (orientation: portrait) {
     #hora { font-size: 30vw; } #seg { font-size: 8vw; } #data { font-size: 5vw; }
     .tempo { -webkit-flex-direction: column; flex-direction: column; padding: 3vh 3vw; }
-    .agora { margin: 0 0 3vh 0; } #icone, #temp { font-size: 13vw; } .det { font-size: 3.2vw; } #desc { font-size: 3.8vw; }
-    .dia { font-size: 3.2vw; margin: 0 2.5vw; } .dia .i { font-size: 6vw; } .dia .chuva { font-size: 2.7vw; }
+    .agora { margin: 0 0 3vh 0; } #icone { width: 16vw; height: 16vw; } #temp { font-size: 13vw; } .det { font-size: 3.2vw; } #desc { font-size: 3.8vw; }
+    .dia { font-size: 3.2vw; margin: 0 2.5vw; } .dia .i { width: 9vw; height: 9vw; } .dia .chuva { font-size: 2.7vw; }
     #estado { font-size: 2.2vw; }
   }
 </style>
@@ -76,6 +76,84 @@
     document.getElementById('noite').style.opacity = (h >= 23 || h < 7) ? '0.55' : '0';
   }
 
+
+  // ---------- Ícones desenhados (SVG animado, funciona no Safari antigo) ----------
+  var GRAD = '<defs>' +
+    '<radialGradient id="gSol" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff3b0"/><stop offset="60%" stop-color="#ffd23f"/><stop offset="100%" stop-color="#ff9f1c"/></radialGradient>' +
+    '<linearGradient id="gNuv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#b9d9e8"/></linearGradient>' +
+    '<linearGradient id="gNuvE" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9fb8c6"/><stop offset="100%" stop-color="#5f7a8a"/></linearGradient>' +
+    '<radialGradient id="gLua" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#fffbe6"/><stop offset="100%" stop-color="#e8d9a0"/></radialGradient>' +
+    '</defs>';
+  function anRoda(seg) { return '<animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="' + seg + 's" repeatCount="indefinite"/>'; }
+  function anFlutua(dx, seg) { return '<animateTransform attributeName="transform" type="translate" values="0 0;' + dx + ' 0;0 0" dur="' + seg + 's" repeatCount="indefinite"/>'; }
+  function sol(cx, cy, r) {
+    var raios = '';
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4, x1 = cx + Math.cos(a) * (r + 4), y1 = cy + Math.sin(a) * (r + 4), x2 = cx + Math.cos(a) * (r + 10), y2 = cy + Math.sin(a) * (r + 10);
+      raios += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#ffc53d" stroke-width="3" stroke-linecap="round"/>';
+    }
+    return '<g><g>' + raios + '<animateTransform attributeName="transform" type="rotate" from="0 ' + cx + ' ' + cy + '" to="360 ' + cx + ' ' + cy + '" dur="24s" repeatCount="indefinite"/></g>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gSol)"/></g>';
+  }
+  function lua(cx, cy, r) {
+    return '<g><path d="M' + (cx + r * 0.2) + ' ' + (cy - r) + ' A' + r + ' ' + r + ' 0 1 0 ' + (cx + r) + ' ' + (cy + r * 0.35) +
+      ' A' + (r * 0.8) + ' ' + (r * 0.8) + ' 0 1 1 ' + (cx + r * 0.2) + ' ' + (cy - r) + ' Z" fill="url(#gLua)"/>' +
+      '<circle cx="' + (cx + r + 6) + '" cy="' + (cy - r + 2) + '" r="1.3" fill="#fffbe6"><animate attributeName="opacity" values="1;0.2;1" dur="3s" repeatCount="indefinite"/></circle>' +
+      '<circle cx="' + (cx + r + 12) + '" cy="' + (cy + 4) + '" r="1" fill="#fffbe6"><animate attributeName="opacity" values="0.3;1;0.3" dur="4s" repeatCount="indefinite"/></circle></g>';
+  }
+  function nuvem(x, y, k, escura) {
+    var f = escura ? 'url(#gNuvE)' : 'url(#gNuv)';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><path d="M14 40 a10 10 0 0 1 2 -19.8 a13 13 0 0 1 24.5 -4 a9.5 9.5 0 0 1 13.5 9 a7.5 7.5 0 0 1 -1 14.8 Z" fill="' + f + '" stroke="rgba(255,255,255,0.35)" stroke-width="0.8"/></g>';
+  }
+  function gotas(n, cor, seg) {
+    var g = '';
+    for (var i = 0; i < n; i++) {
+      var x = 20 + i * (26 / Math.max(1, n - 1)), atraso = (i * seg / n).toFixed(2);
+      g += '<line x1="' + x + '" y1="44" x2="' + (x - 3) + '" y2="52" stroke="' + cor + '" stroke-width="2.6" stroke-linecap="round" opacity="0.9">' +
+        '<animate attributeName="opacity" values="0;1;0" dur="' + seg + 's" begin="' + atraso + 's" repeatCount="indefinite"/>' +
+        '<animateTransform attributeName="transform" type="translate" values="0 -4;-2 6" dur="' + seg + 's" begin="' + atraso + 's" repeatCount="indefinite"/></line>';
+    }
+    return g;
+  }
+  function flocos() {
+    var g = '';
+    for (var i = 0; i < 3; i++) {
+      var x = 22 + i * 10, atraso = (i * 0.6).toFixed(1);
+      g += '<text x="' + x + '" y="52" font-size="9" fill="#e8f7ff" text-anchor="middle" opacity="0.9">❄' +
+        '<animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="' + atraso + 's" repeatCount="indefinite"/>' +
+        '<animateTransform attributeName="transform" type="translate" values="0 -4;0 6" dur="1.8s" begin="' + atraso + 's" repeatCount="indefinite"/></text>';
+    }
+    return g;
+  }
+  function raio() {
+    return '<path d="M33 42 L27 53 L32 53 L29 62 L39 49 L34 49 L37 42 Z" fill="#ffd23f" stroke="#ffb703" stroke-width="0.8">' +
+      '<animate attributeName="opacity" values="1;1;0.15;1;0.2;1" dur="2.6s" repeatCount="indefinite"/></path>';
+  }
+  function nevoa() {
+    var l = '';
+    for (var i = 0; i < 3; i++) {
+      l += '<line x1="' + (12 + i * 3) + '" y1="' + (44 + i * 6) + '" x2="' + (52 - i * 3) + '" y2="' + (44 + i * 6) + '" stroke="#b9d9e8" stroke-width="3" stroke-linecap="round" opacity="0.8">' +
+        '<animateTransform attributeName="transform" type="translate" values="0 0;' + (i % 2 ? -3 : 3) + ' 0;0 0" dur="' + (4 + i) + 's" repeatCount="indefinite"/></line>';
+    }
+    return l;
+  }
+  function svg(conteudo) { return '<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' + GRAD + conteudo + '</svg>'; }
+  function iconeSVG(c, dia) {
+    var astro = dia ? sol(24, 24, 11) : lua(22, 24, 11);
+    if (c === 0) return svg(dia ? sol(32, 32, 14) : lua(30, 32, 15));
+    if (c === 1 || c === 2) return svg(astro + '<g>' + nuvem(12, 14, 0.85, false) + anFlutua(2, 6) + '</g>');
+    if (c === 3) return svg('<g>' + nuvem(2, 6, 0.75, true) + anFlutua(-2, 7) + '</g><g>' + nuvem(10, 14, 0.9, false) + anFlutua(2, 6) + '</g>');
+    if (c === 45 || c === 48) return svg(nuvem(6, 0, 0.85, false) + nevoa());
+    if (c >= 51 && c <= 57) return svg(nuvem(5, 4, 0.95, false) + gotas(3, '#7cc6ff', 1.6));
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) {
+      var forte = (c >= 65 && c <= 67) || c >= 81;
+      return svg((c >= 80 && dia ? sol(44, 18, 6) : '') + nuvem(5, 4, 0.95, forte) + gotas(forte ? 5 : 4, '#5ab4ff', forte ? 0.9 : 1.2));
+    }
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return svg(nuvem(5, 4, 0.95, false) + flocos());
+    if (c >= 95) return svg(nuvem(5, 2, 0.95, true) + raio() + gotas(2, '#5ab4ff', 1.0));
+    return svg(nuvem(5, 8, 0.95, false));
+  }
+
   function tipo(codigo, dia) {
     var c = codigo;
     if (c === 0) return [dia ? '☀️' : '🌙', 'Céu limpo'];
@@ -105,7 +183,7 @@
         var d = JSON.parse(x.responseText);
         var c = d.current;
         var t = tipo(c.weather_code, c.is_day === 1);
-        document.getElementById('icone').textContent = t[0];
+        document.getElementById('icone').innerHTML = iconeSVG(c.weather_code, c.is_day === 1);
         document.getElementById('temp').textContent = Math.round(c.temperature_2m) + '°';
         document.getElementById('desc').textContent = t[1];
         document.getElementById('extra').textContent = 'Humidade ' + Math.round(c.relative_humidity_2m) +
@@ -117,9 +195,9 @@
           var ti = tipo(d.daily.weather_code[i], true);
           var ch = d.daily.precipitation_probability_max[i];
           html += '<div class="dia">' + (i === 1 ? 'Amanhã' : DIAS_C[dt.getDay()]) +
-            '<span class="i">' + ti[0] + '</span><b>' + Math.round(d.daily.temperature_2m_max[i]) + '°</b> ' +
+            '<span class="i">' + iconeSVG(d.daily.weather_code[i], true) + '</span><b>' + Math.round(d.daily.temperature_2m_max[i]) + '°</b> ' +
             Math.round(d.daily.temperature_2m_min[i]) + '°' +
-            (ch !== null && ch !== undefined ? '<div class="chuva">💧 ' + ch + '%</div>' : '') + '</div>';
+            (ch !== null && ch !== undefined ? '<div class="chuva">' + ch + '% chuva</div>' : '') + '</div>';
         }
         document.getElementById('dias').innerHTML = html;
         var a = new Date();
