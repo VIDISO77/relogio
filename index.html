@@ -8,75 +8,94 @@
 <meta name="apple-mobile-web-app-title" content="Relógio">
 <title>Relógio e tempo</title>
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #04121c; color: #dff6ff;
-    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; overflow: hidden;
+  html, body { margin: 0; padding: 0; height: 100%; color: #e6f7ff; overflow: hidden;
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
     -webkit-user-select: none; -webkit-tap-highlight-color: rgba(0,0,0,0); }
-  body { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  body { background: #04121c; }
+  /* fundo que muda com a hora e o tempo (duas camadas para transição suave) */
+  .fundo { position: fixed; left: 0; top: 0; width: 100%; height: 100%; -webkit-transition: opacity 4s; transition: opacity 4s; }
+  #f1 { opacity: 1; } #f2 { opacity: 0; }
+  .ecra { position: relative; height: 100%; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  .num { -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+
   .topo { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
-    -webkit-justify-content: center; justify-content: center; -webkit-align-items: center; align-items: center; }
-  #hora { font-size: 23vw; font-weight: 200; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
-    -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; color: #eafcff; text-shadow: 0 0 30px rgba(40,200,255,0.25); }
-  #seg { font-size: 6vw; color: #4fb8d8; margin-left: 1vw; font-weight: 300; }
-  #data { font-size: 3.6vw; color: #8fc9dc; margin-top: 1vh; text-transform: capitalize; }
+    -webkit-justify-content: center; justify-content: center; -webkit-align-items: center; align-items: center; min-height: 0; }
+  #saudacao { font-size: 2.6vw; color: rgba(230,247,255,0.75); letter-spacing: 0.05em; margin-bottom: 0.5vh; }
+  #hora { font-size: 19vw; font-weight: 200; line-height: 0.95; letter-spacing: -0.02em; color: #f2fbff; text-shadow: 0 0 30px rgba(40,200,255,0.25); }
+  #seg { font-size: 5vw; color: rgba(140,215,240,0.9); margin-left: 1vw; font-weight: 300; }
+  #data { font-size: 3.2vw; color: rgba(200,235,248,0.9); margin-top: 0.6vh; }
+  #frase { font-size: 2vw; color: rgba(230,247,255,0.6); margin-top: 0.8vh; font-style: italic; }
+
+  .faixa { display: -webkit-flex; display: flex; -webkit-justify-content: center; justify-content: center; -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    padding: 1vh 2vw; }
+  .chip { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin: 0.6vh 1vw; padding: 0.8vh 1.4vw;
+    border-radius: 2vw; background: rgba(0,20,35,0.35); border: 1px solid rgba(160,220,255,0.18); font-size: 1.9vw; color: rgba(220,242,252,0.92); }
+  .chip .ic { width: 3.4vw; height: 3.4vw; margin-right: 0.9vw; display: inline-block; }
+  .chip b { color: #ffffff; font-weight: 600; }
+  .uv { display: inline-block; padding: 0.1vh 0.8vw; border-radius: 1vw; color: #08131a; font-weight: 700; margin-right: 0.6vw; }
+
+  .horas { display: -webkit-flex; display: flex; -webkit-justify-content: center; justify-content: center; padding: 0.6vh 2vw; }
+  .h { text-align: center; margin: 0 1.8vw; font-size: 1.8vw; color: rgba(210,238,250,0.85); }
+  .h .i { width: 4.4vw; height: 4.4vw; display: block; margin: 0.2vh auto; }
+  .h b { color: #fff; font-weight: 500; font-size: 2.1vw; }
+
   .tempo { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
-    padding: 2vh 3vw; border-top: 1px solid rgba(79,184,216,0.25); background: rgba(10,40,60,0.35); }
-  .agora { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-right: 5vw; }
-  #icone { width: 11vw; height: 11vw; margin-right: 2vw; display: inline-block; }
-  #temp { font-size: 9vw; font-weight: 300; }
-  .det { margin-left: 2vw; font-size: 2.2vw; color: #8fc9dc; line-height: 1.5; }
-  #desc { color: #dff6ff; font-size: 2.6vw; }
+    padding: 1.6vh 3vw; border-top: 1px solid rgba(160,220,255,0.18); background: rgba(0,15,28,0.35); }
+  .agora { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-right: 4vw; }
+  #icone { width: 10vw; height: 10vw; margin-right: 1.6vw; display: inline-block; }
+  #temp { font-size: 8vw; font-weight: 300; }
+  .det { margin-left: 1.6vw; font-size: 2vw; color: rgba(200,235,248,0.9); line-height: 1.5; }
+  #desc { color: #fff; font-size: 2.5vw; }
   .dias { display: -webkit-flex; display: flex; }
-  .dia { text-align: center; margin: 0 1.6vw; font-size: 2.1vw; color: #8fc9dc; }
-  .dia .i { width: 6vw; height: 6vw; display: block; margin: 0.4vh auto; }
-  .dia b { color: #eafcff; font-weight: 500; }
-  .dia .chuva { color: #5ab4ff; font-size: 1.8vw; }
-  #estado { position: absolute; right: 1.5vw; bottom: 0.8vh; font-size: 1.4vw; color: #3a6a7c; }
-  #noite { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #000; opacity: 0; pointer-events: none;
+  .dia { text-align: center; margin: 0 1.4vw; font-size: 1.9vw; color: rgba(200,235,248,0.9); }
+  .dia .i { width: 5.6vw; height: 5.6vw; display: block; margin: 0.3vh auto; }
+  .dia b { color: #fff; font-weight: 500; }
+  .dia .chuva { color: #8cc8ff; font-size: 1.6vw; }
+  #estado { position: absolute; right: 1.5vw; bottom: 0.6vh; font-size: 1.3vw; color: rgba(180,220,235,0.45); }
+  #noite { position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: #000; opacity: 0; pointer-events: none;
     -webkit-transition: opacity 3s; transition: opacity 3s; }
-  /* iPad ao alto */
+
   @media (orientation: portrait) {
-    #hora { font-size: 30vw; } #seg { font-size: 8vw; } #data { font-size: 5vw; }
-    .tempo { -webkit-flex-direction: column; flex-direction: column; padding: 3vh 3vw; }
-    .agora { margin: 0 0 3vh 0; } #icone { width: 16vw; height: 16vw; } #temp { font-size: 13vw; } .det { font-size: 3.2vw; } #desc { font-size: 3.8vw; }
-    .dia { font-size: 3.2vw; margin: 0 2.5vw; } .dia .i { width: 9vw; height: 9vw; } .dia .chuva { font-size: 2.7vw; }
-    #estado { font-size: 2.2vw; }
+    #saudacao { font-size: 3.8vw; } #hora { font-size: 27vw; } #seg { font-size: 7vw; } #data { font-size: 4.6vw; } #frase { font-size: 3vw; }
+    .chip { font-size: 2.9vw; padding: 0.7vh 2.2vw; border-radius: 3vw; } .chip .ic { width: 5vw; height: 5vw; }
+    .h { font-size: 2.7vw; margin: 0 2.2vw; } .h .i { width: 6.5vw; height: 6.5vw; } .h b { font-size: 3.1vw; }
+    .tempo { -webkit-flex-direction: column; flex-direction: column; padding: 2vh 3vw; }
+    .agora { margin: 0 0 2vh 0; } #icone { width: 15vw; height: 15vw; } #temp { font-size: 12vw; }
+    .det { font-size: 3vw; } #desc { font-size: 3.6vw; }
+    .dia { font-size: 3vw; margin: 0 2.4vw; } .dia .i { width: 8.5vw; height: 8.5vw; } .dia .chuva { font-size: 2.5vw; }
+    #estado { font-size: 2vw; }
   }
 </style>
 </head>
 <body>
-  <div class="topo">
-    <div><span id="hora">--:--</span><span id="seg">--</span></div>
-    <div id="data">&nbsp;</div>
-  </div>
-  <div class="tempo">
-    <div class="agora">
-      <span id="icone">·</span><span id="temp">--°</span>
-      <div class="det"><div id="desc">A carregar o tempo…</div><div id="extra">Lagoa, Algarve</div></div>
+  <div class="fundo" id="f1"></div><div class="fundo" id="f2"></div>
+  <div class="ecra">
+    <div class="topo">
+      <div id="saudacao">&nbsp;</div>
+      <div><span id="hora" class="num">--:--</span><span id="seg" class="num">--</span></div>
+      <div id="data">&nbsp;</div>
+      <div id="frase"></div>
     </div>
-    <div class="dias" id="dias"></div>
+    <div class="faixa" id="faixa"></div>
+    <div class="horas" id="horas"></div>
+    <div class="tempo">
+      <div class="agora">
+        <span id="icone"></span><span id="temp" class="num">--°</span>
+        <div class="det"><div id="desc">A carregar o tempo…</div><div id="extra">Lagoa, Algarve</div></div>
+      </div>
+      <div class="dias" id="dias"></div>
+    </div>
   </div>
   <div id="estado"></div>
   <div id="noite"></div>
 <script>
-  // Lagoa, Algarve
-  var LAT = 37.1355, LON = -8.4529;
-  var DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-  var DIAS_C = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-  var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-
-  function dois(n) { return (n < 10 ? '0' : '') + n; }
-
-  function relogio() {
-    var a = new Date();
-    document.getElementById('hora').textContent = dois(a.getHours()) + ':' + dois(a.getMinutes());
-    document.getElementById('seg').textContent = dois(a.getSeconds());
-    document.getElementById('data').textContent = DIAS[a.getDay()] + ', ' + a.getDate() + ' de ' + MESES[a.getMonth()];
-    // escurece de noite (23h às 7h)
-    var h = a.getHours();
-    document.getElementById('noite').style.opacity = (h >= 23 || h < 7) ? '0.55' : '0';
-  }
-
-
+  // ================== PERSONALIZAR ==================
+  var NOME = 'Victor';
+  var FRASE = '';                                     // ex.: 'Live hoje às 21h!'  (vazio = não mostra)
+  var CONTAGEM = { nome: 'o Natal', data: '12-25' };  // ex.: 'as férias'. Data 'MM-DD' repete todos os anos; 'AAAA-MM-DD' é uma data única
+  var LAT = 37.1355, LON = -8.4529;                   // Lagoa
+  var MAR_LAT = 37.07, MAR_LON = -8.46;               // ponto no mar em frente a Lagoa
+  // ==================================================
   // ---------- Ícones desenhados (SVG animado, funciona no Safari antigo) ----------
   var GRAD = '<defs>' +
     '<radialGradient id="gSol" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff3b0"/><stop offset="60%" stop-color="#ffd23f"/><stop offset="100%" stop-color="#ff9f1c"/></radialGradient>' +
@@ -170,49 +189,218 @@
     return ['🌡️', '—'];
   }
 
-  function tempo() {
-    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
-      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-      '&timezone=Europe%2FLisbon&forecast_days=5';
+
+  var DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  var DIAS_C = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var D = null, MAR = null;   // últimos dados recebidos
+
+  function $(id) { return document.getElementById(id); }
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(iso) { return iso ? iso.substr(11, 5) : '--:--'; }
+  function dataLocal(iso) { // 'AAAA-MM-DDTHH:MM' -> Date local
+    var p = iso.split(/[-T:]/); return new Date(+p[0], +p[1] - 1, +p[2], +(p[3] || 0), +(p[4] || 0));
+  }
+
+  // ---------- Pequenos ícones ----------
+  function icNascer() {
+    return '<svg viewBox="0 0 64 64" width="100%" height="100%">' + GRAD +
+      '<path d="M14 44 A18 18 0 0 1 50 44 Z" fill="url(#gSol)"/>' +
+      '<line x1="6" y1="46" x2="58" y2="46" stroke="#ffd98a" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M32 10 L32 22 M26 16 L32 10 L38 16" stroke="#ffd98a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function icPor() {
+    return '<svg viewBox="0 0 64 64" width="100%" height="100%">' + GRAD +
+      '<path d="M14 44 A18 18 0 0 1 50 44 Z" fill="#ff8c42"/>' +
+      '<line x1="6" y1="46" x2="58" y2="46" stroke="#ffb98a" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M32 22 L32 10 M26 16 L32 22 L38 16" stroke="#ffb98a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function icOnda() {
+    return '<svg viewBox="0 0 64 64" width="100%" height="100%"><g>' +
+      '<path d="M4 38 C14 28 22 28 30 36 C36 42 44 42 52 34 C56 30 60 30 62 31 L62 56 L4 56 Z" fill="#2f8fd8"/>' +
+      '<path d="M4 38 C14 28 22 28 30 36 C36 42 44 42 52 34" stroke="#bfe6ff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M16 22 C22 12 34 10 40 18 C34 16 28 18 26 26" fill="#8fd0ff"/>' +
+      '<animateTransform attributeName="transform" type="translate" values="0 0;-3 1;0 0" dur="3s" repeatCount="indefinite"/></g></svg>';
+  }
+  function icTermo() {
+    return '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect x="27" y="8" width="10" height="34" rx="5" fill="none" stroke="#bfe6ff" stroke-width="3"/>' +
+      '<rect x="30" y="20" width="4" height="24" fill="#5ab4ff"/><circle cx="32" cy="48" r="9" fill="#5ab4ff" stroke="#bfe6ff" stroke-width="3"/></svg>';
+  }
+  function icCalendario() {
+    return '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect x="10" y="14" width="44" height="40" rx="6" fill="none" stroke="#bfe6ff" stroke-width="3"/>' +
+      '<rect x="10" y="14" width="44" height="11" rx="5" fill="#5ab4ff"/><line x1="22" y1="8" x2="22" y2="18" stroke="#bfe6ff" stroke-width="3" stroke-linecap="round"/>' +
+      '<line x1="42" y1="8" x2="42" y2="18" stroke="#bfe6ff" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="24" cy="36" r="3" fill="#bfe6ff"/><circle cx="34" cy="36" r="3" fill="#bfe6ff"/><circle cx="44" cy="36" r="3" fill="#ffd23f"/><circle cx="24" cy="46" r="3" fill="#bfe6ff"/></svg>';
+  }
+
+  // ---------- Fase da lua (cálculo local) ----------
+  function faseLua(d) {
+    var sin = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14);
+    var dias = (d.getTime() - ref) / 86400000;
+    var f = ((dias % sin) + sin) % sin / sin;   // 0 = nova, 0.5 = cheia
+    var nomes = ['Lua nova','Lua crescente','Quarto crescente','Crescente gibosa','Lua cheia','Minguante gibosa','Quarto minguante','Lua minguante'];
+    return { f: f, nome: nomes[Math.floor(f * 8 + 0.5) % 8], luz: Math.round((1 - Math.cos(2 * Math.PI * f)) / 2 * 100) };
+  }
+  function icLua(f) {
+    // parte iluminada: semicírculo + elipse cuja largura varia com a fase
+    var r = 22, cx = 32, cy = 32, k = Math.cos(2 * Math.PI * f) * r;   // r..-r
+    var crescente = f < 0.5;
+    var d = 'M' + cx + ' ' + (cy - r) +
+      ' A' + r + ' ' + r + ' 0 0 ' + (crescente ? 1 : 0) + ' ' + cx + ' ' + (cy + r) +
+      ' A' + Math.abs(k).toFixed(2) + ' ' + r + ' 0 0 ' + ((k > 0) === crescente ? 0 : 1) + ' ' + cx + ' ' + (cy - r) + ' Z';
+    return '<svg viewBox="0 0 64 64" width="100%" height="100%">' + GRAD +
+      '<circle cx="32" cy="32" r="22" fill="#26343d"/><path d="' + d + '" fill="url(#gLua)"/>' +
+      '<circle cx="32" cy="32" r="22" fill="none" stroke="rgba(255,250,220,0.35)" stroke-width="1"/></svg>';
+  }
+
+  // ---------- Contagem decrescente ----------
+  function contagem(agora) {
+    var p = CONTAGEM.data.split('-'), alvo;
+    var hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    if (p.length === 2) {
+      alvo = new Date(agora.getFullYear(), +p[0] - 1, +p[1]);
+      if (alvo < hoje) alvo = new Date(agora.getFullYear() + 1, +p[0] - 1, +p[1]);
+    } else alvo = new Date(+p[0], +p[1] - 1, +p[2]);
+    var dias = Math.round((alvo - hoje) / 86400000);
+    if (dias < 0) return '';
+    if (dias === 0) return '<b>É hoje!</b> (' + CONTAGEM.nome + ')';
+    if (dias === 1) return 'Falta <b>1 dia</b> para ' + CONTAGEM.nome;
+    return 'Faltam <b>' + dias + ' dias</b> para ' + CONTAGEM.nome;
+  }
+
+  // ---------- UV ----------
+  function uvInfo(u) {
+    if (u < 3) return ['#6fdc6f', 'baixo'];
+    if (u < 6) return ['#ffd23f', 'moderado'];
+    if (u < 8) return ['#ff9f1c', 'alto'];
+    if (u < 11) return ['#ff5a5a', 'muito alto'];
+    return ['#c77dff', 'extremo'];
+  }
+
+  // ---------- Fundo dinâmico ----------
+  var fundoAtual = '', camada = 1;
+  function poeFundo(css) {
+    if (css === fundoAtual) return;
+    fundoAtual = css;
+    var proxima = camada === 1 ? $('f2') : $('f1'), atual = camada === 1 ? $('f1') : $('f2');
+    proxima.style.background = css; proxima.style.opacity = '1'; atual.style.opacity = '0';
+    camada = camada === 1 ? 2 : 1;
+  }
+  function atualizaFundo(agora) {
+    var css = 'linear-gradient(180deg, #0a2a44 0%, #0f4c75 55%, #1b6ca8 100%)';   // dia
+    if (D && D.daily) {
+      var nasc = dataLocal(D.daily.sunrise[0]), por = dataLocal(D.daily.sunset[0]);
+      var t = agora.getTime(), m = 50 * 60000;
+      var cod = D.current ? D.current.weather_code : 0;
+      var chuva = (cod >= 51 && cod <= 67) || (cod >= 80 && cod <= 82) || cod >= 95;
+      var nublado = cod === 3 || cod === 45 || cod === 48;
+      if (t < nasc.getTime() - m || t > por.getTime() + m) css = 'linear-gradient(180deg, #01060d 0%, #061526 60%, #0b2238 100%)';           // noite
+      else if (Math.abs(t - por.getTime()) <= m) css = 'linear-gradient(180deg, #1c1f4a 0%, #8a3b5a 45%, #f08a4b 80%, #ffc36b 100%)';       // pôr do sol
+      else if (Math.abs(t - nasc.getTime()) <= m) css = 'linear-gradient(180deg, #24335e 0%, #b0607a 50%, #ffb27a 85%, #ffe0a3 100%)';    // nascer
+      else if (chuva) css = 'linear-gradient(180deg, #1b2630 0%, #33444f 55%, #4b5d69 100%)';                                         // chuva
+      else if (nublado) css = 'linear-gradient(180deg, #24384a 0%, #3e5a70 55%, #5a7a90 100%)';                                      // nublado
+    }
+    poeFundo(css);
+  }
+
+  // ---------- Relógio ----------
+  function relogio() {
+    var a = new Date(), h = a.getHours();
+    $('hora').textContent = dois(h) + ':' + dois(a.getMinutes());
+    $('seg').textContent = dois(a.getSeconds());
+    var dn = DIAS[a.getDay()];
+    $('data').textContent = dn.charAt(0).toUpperCase() + dn.slice(1) + ', ' + a.getDate() + ' de ' + MESES[a.getMonth()];
+    $('saudacao').textContent = (h >= 6 && h < 13 ? 'Bom dia' : (h >= 13 && h < 20 ? 'Boa tarde' : 'Boa noite')) + ', ' + NOME;
+    $('noite').style.opacity = (h >= 23 || h < 7) ? '0.5' : '0';
+    if (a.getSeconds() === 0) { atualizaFundo(a); faixa(); }
+  }
+
+  // ---------- Faixa de informações ----------
+  function faixa() {
+    var a = new Date(), html = '';
+    if (D && D.daily) {
+      html += '<div class="chip"><span class="ic">' + icNascer() + '</span><b>' + hm(D.daily.sunrise[0]) + '</b></div>';
+      html += '<div class="chip"><span class="ic">' + icPor() + '</span><b>' + hm(D.daily.sunset[0]) + '</b></div>';
+      var u = D.daily.uv_index_max[0];
+      if (u !== null && u !== undefined) {
+        var ui = uvInfo(u);
+        html += '<div class="chip"><span class="uv" style="background:' + ui[0] + '">UV ' + Math.round(u) + '</span>' + ui[1] + '</div>';
+      }
+    }
+    if (MAR && MAR.current) {
+      var c = MAR.current, txt = '';
+      if (c.wave_height !== null && c.wave_height !== undefined) txt += 'Ondas <b>' + c.wave_height.toFixed(1).replace('.', ',') + ' m</b>';
+      if (c.wave_period) txt += ' · ' + Math.round(c.wave_period) + ' s';
+      if (txt) html += '<div class="chip"><span class="ic">' + icOnda() + '</span>' + txt + '</div>';
+      if (c.sea_surface_temperature !== null && c.sea_surface_temperature !== undefined)
+        html += '<div class="chip"><span class="ic">' + icTermo() + '</span>Água <b>' + Math.round(c.sea_surface_temperature) + '°</b></div>';
+    }
+    var l = faseLua(a);
+    html += '<div class="chip"><span class="ic">' + icLua(l.f) + '</span>' + l.nome + '</div>';
+    var ct = contagem(a);
+    if (ct) html += '<div class="chip"><span class="ic">' + icCalendario() + '</span>' + ct + '</div>';
+    $('faixa').innerHTML = html;
+  }
+
+  // ---------- Pedidos à internet ----------
+  function pede(url, ok) {
     var x = new XMLHttpRequest();
-    x.open('GET', url, true);
-    x.timeout = 20000;
-    x.onload = function () {
-      try {
-        var d = JSON.parse(x.responseText);
-        var c = d.current;
-        var t = tipo(c.weather_code, c.is_day === 1);
-        document.getElementById('icone').innerHTML = iconeSVG(c.weather_code, c.is_day === 1);
-        document.getElementById('temp').textContent = Math.round(c.temperature_2m) + '°';
-        document.getElementById('desc').textContent = t[1];
-        document.getElementById('extra').textContent = 'Humidade ' + Math.round(c.relative_humidity_2m) +
-          '% · Vento ' + Math.round(c.wind_speed_10m) + ' km/h';
-        var html = '';
-        for (var i = 1; i < d.daily.time.length; i++) {
-          var p = d.daily.time[i].split('-');
-          var dt = new Date(+p[0], +p[1] - 1, +p[2]);
-          var ti = tipo(d.daily.weather_code[i], true);
-          var ch = d.daily.precipitation_probability_max[i];
-          html += '<div class="dia">' + (i === 1 ? 'Amanhã' : DIAS_C[dt.getDay()]) +
-            '<span class="i">' + iconeSVG(d.daily.weather_code[i], true) + '</span><b>' + Math.round(d.daily.temperature_2m_max[i]) + '°</b> ' +
-            Math.round(d.daily.temperature_2m_min[i]) + '°' +
-            (ch !== null && ch !== undefined ? '<div class="chuva">' + ch + '% chuva</div>' : '') + '</div>';
-        }
-        document.getElementById('dias').innerHTML = html;
-        var a = new Date();
-        document.getElementById('estado').textContent = 'Atualizado às ' + dois(a.getHours()) + ':' + dois(a.getMinutes());
-      } catch (e) { erro(); }
-    };
+    x.open('GET', url, true); x.timeout = 20000;
+    x.onload = function () { try { ok(JSON.parse(x.responseText)); } catch (e) { erro(); } };
     x.onerror = x.ontimeout = erro;
     x.send();
   }
-  function erro() { document.getElementById('estado').textContent = 'Sem ligação ao serviço do tempo — nova tentativa em breve'; }
+  function erro() { $('estado').textContent = 'Sem ligação ao serviço do tempo — nova tentativa em breve'; }
 
+  function mostraTempo(d) {
+    D = d;
+    var c = d.current;
+    $('icone').innerHTML = iconeSVG(c.weather_code, c.is_day === 1);
+    $('temp').textContent = Math.round(c.temperature_2m) + '°';
+    $('desc').textContent = tipo(c.weather_code, c.is_day === 1)[1];
+    $('extra').textContent = 'Humidade ' + Math.round(c.relative_humidity_2m) + '% · Vento ' + Math.round(c.wind_speed_10m) + ' km/h';
+    // próximas 6 horas
+    var agora = new Date(), html = '', n = 0;
+    for (var i = 0; i < d.hourly.time.length && n < 6; i++) {
+      var t = dataLocal(d.hourly.time[i]);
+      if (t.getTime() <= agora.getTime() - 30 * 60000) continue;
+      if (n === 0 && t.getTime() < agora.getTime() + 20 * 60000) continue;   // salta a hora atual
+      html += '<div class="h">' + dois(t.getHours()) + 'h<span class="i">' + iconeSVG(d.hourly.weather_code[i], d.hourly.is_day[i] === 1) +
+        '</span><b>' + Math.round(d.hourly.temperature_2m[i]) + '°</b></div>';
+      n++;
+    }
+    $('horas').innerHTML = html;
+    // próximos 4 dias
+    html = '';
+    for (var j = 1; j < d.daily.time.length; j++) {
+      var p = d.daily.time[j].split('-');
+      var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+      var ch = d.daily.precipitation_probability_max[j];
+      html += '<div class="dia">' + (j === 1 ? 'Amanhã' : DIAS_C[dt.getDay()]) +
+        '<span class="i">' + iconeSVG(d.daily.weather_code[j], true) + '</span><b>' + Math.round(d.daily.temperature_2m_max[j]) + '°</b> ' +
+        Math.round(d.daily.temperature_2m_min[j]) + '°' +
+        (ch !== null && ch !== undefined ? '<div class="chuva">' + ch + '% chuva</div>' : '') + '</div>';
+    }
+    $('dias').innerHTML = html;
+    $('estado').textContent = 'Atualizado às ' + dois(agora.getHours()) + ':' + dois(agora.getMinutes());
+    atualizaFundo(agora); faixa();
+  }
+
+  function tempo() {
+    pede('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
+      '&hourly=temperature_2m,weather_code,is_day&forecast_hours=12' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max' +
+      '&timezone=Europe%2FLisbon&forecast_days=5', mostraTempo);
+    pede('https://marine-api.open-meteo.com/v1/marine?latitude=' + MAR_LAT + '&longitude=' + MAR_LON +
+      '&current=wave_height,wave_period,sea_surface_temperature&timezone=Europe%2FLisbon', function (m) { MAR = m; faixa(); });
+  }
+
+  if (FRASE) $('frase').textContent = FRASE;
   relogio(); setInterval(relogio, 1000);
+  faixa(); atualizaFundo(new Date());
   tempo(); setInterval(tempo, 15 * 60 * 1000);
-  // Uma vez por dia (às 4h) tenta recarregar a página, mas SÓ se o PC estiver ligado.
-  // Com o PC desligado, a página continua a funcionar sozinha no iPad.
+  // Uma vez por dia (às 4h) tenta recarregar a página, só se houver ligação.
   setInterval(function () {
     var a = new Date();
     if (a.getHours() !== 4 || a.getMinutes() !== 0 || a.getSeconds() > 1) return;
